@@ -1,0 +1,43 @@
+rules_version = '2';
+
+// Firestore Security Rules cho hệ thống MotoCare & MotoDrive (project: motodrive-784f4)
+// Cách áp dụng:
+//   Firebase Console -> Firestore Database -> Rules -> dán nội dung này -> bấm Publish
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Hồ sơ người dùng (khách hàng MotoCare và thợ MotoDrive)
+    match /users/{userId} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == userId;
+    }
+
+    // Danh sách thợ hiển thị trên MotoCare & đồng bộ trạng thái/GPS từ MotoDrive
+    match /technicians/{techDocId} {
+      allow read: if signedIn();
+      allow write: if signedIn();
+    }
+
+    // Đơn hàng đồng bộ hai chiều MotoCare <-> MotoDrive (hỗ trợ Transaction nhận đơn)
+    match /orders/{orderId} {
+      allow read: if signedIn();
+      allow create: if signedIn();
+      allow update: if signedIn();
+
+      // Tin nhắn chat realtime (chữ + ảnh Base64) gắn theo từng mã đơn
+      match /messages/{messageId} {
+        allow read, create: if signedIn();
+      }
+    }
+
+    // Báo cáo sự cố / Khiếu nại từ khách hàng và thợ
+    match /reports/{reportId} {
+      allow read, create: if signedIn();
+      allow update: if signedIn();
+    }
+  }
+}
