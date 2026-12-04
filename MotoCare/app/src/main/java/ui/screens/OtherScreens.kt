@@ -473,7 +473,12 @@ private fun Bubble(m: ChatMessage) {
 fun NotificationsScreen() {
     val nav = LocalNav.current
     var filter by remember { mutableIntStateOf(0) }
-    val items = remember { mutableStateListOf<AppNotification>().apply { addAll(MockData.notifications) } }
+    val items = remember(AppState.liveNotifications.size) {
+        mutableStateListOf<AppNotification>().apply {
+            addAll(AppState.liveNotifications)
+            addAll(MockData.notifications)
+        }
+    }
     val filters = listOf("Tất cả", "Đơn hàng", "Khuyến mãi", "Hệ thống")
 
     val shown = items.filter {

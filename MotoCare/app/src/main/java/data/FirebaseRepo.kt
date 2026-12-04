@@ -154,6 +154,7 @@ object FirebaseRepo {
             AppState.contactPhone = "0" + AppState.phone.trimStart('0')
         }
         loadUser()
+        NotificationHelper.syncFcmToken()
         listenTechnicians()
         listenOrders()
         listenSupportReports()
@@ -335,6 +336,16 @@ object FirebaseRepo {
                 val prevActive = AppState.activeOrder
                 AppState.history.clear()
                 AppState.history.addAll(finished)
+
+                // Phát thông báo hệ thống khi đơn đang theo dõi có cập nhật mới từ MotoDrive
+                if (prevActive != null) {
+                    val latest = all.firstOrNull { it.id == prevActive.id }
+                    if (latest != null) {
+                        NotificationHelper.buildCustomerOrderMessage(prevActive, latest)?.let { (title, body) ->
+                            NotificationHelper.showAndRecord(title, body, NotiType.ORDER, latest.id.hashCode())
+                        }
+                    }
+                }
 
                 // Nếu đơn đang theo dõi vừa chuyển sang DONE (thợ xác nhận đã thu tiền) -> giữ lại để mở RatingScreen
                 if (prevActive != null && running == null) {

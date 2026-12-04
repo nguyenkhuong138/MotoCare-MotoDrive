@@ -40,6 +40,7 @@ dependencies {
     implementation(libs.firebase.auth)        // Đăng nhập email + mật khẩu
     implementation(libs.firebase.firestore)   // Lưu đơn hàng, danh sách thợ
     implementation(libs.firebase.config)      // Remote Config: bảng giá & phụ phí từ xa
+    implementation(libs.firebase.messaging)   // Firebase Cloud Messaging: thông báo đẩy
 
     // ---- AndroidX + Compose ----
     implementation(libs.androidx.core.ktx)

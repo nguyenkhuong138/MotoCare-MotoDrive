@@ -1,8 +1,12 @@
 package com.example.motordrive
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -35,6 +39,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.motordrive.data.AuthRepo
 import com.example.motordrive.data.LocationService
+import com.example.motordrive.data.NotificationHelper
 import com.example.motordrive.data.Order
 import com.example.motordrive.data.OrderRepo
 import com.example.motordrive.data.RemoteConfigRepo
@@ -201,10 +206,19 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         RemoteConfigRepo.init()
+        NotificationHelper.init(this)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
         OrderRepo.hasLocationPermission = LocationService.hasPermission(this)
         setContent {
             MotorDriveTheme {

@@ -34,8 +34,9 @@ MotoCare-MotoDrive/
   - **Firebase Authentication:** Đăng ký, Đăng nhập Email/Mật khẩu, Quên mật khẩu, quản lý phiên.
   - **Cloud Firestore:** Đồng bộ đơn hàng hai chiều realtime (`addSnapshotListener`), chống 2 thợ nhận trùng đơn bằng **Atomic Transaction (`runTransaction`)**, Chat realtime 2 chiều (chữ + ảnh nén Base64), Báo giá đa phiên bản, Báo cáo sự cố/khiếu nại (`reports`).
   - **Firebase Remote Config:** Cấu hình động từ xa 7 tham số (`price_per_km`, `rain_fee`, `night_fee`, `is_raining_mode`, `order_accept_timeout_sec`, `platform_fee_percent`, `announcement_banner`) cập nhật realtime không cần cài lại APK.
+  - **Firebase Cloud Messaging (FCM) & Thông báo Android:** Nhận thông báo đẩy từ Firebase Console (*Messaging → New campaign*), lưu `fcmToken` vào `device_tokens/{uid}`, và phát thông báo hệ thống tức thì khi có đơn mới / báo giá / thanh toán.
 - **Định vị & Bản đồ:** `play-services-location`, Android `LocationManager` + `Geocoder` tiếng Việt, mở chỉ đường trực tiếp qua Google Maps Intent.
-- **Kiểm thử tự động:** JUnit 4 (`16/16` unit tests pass: 12 tests `MotoDrive` + 4 tests `MotoCare`).
+- **Kiểm thử tự động:** JUnit 4 (`18/18` unit tests pass: 13 tests `MotoDrive` + 5 tests `MotoCare`).
 
 ---
 

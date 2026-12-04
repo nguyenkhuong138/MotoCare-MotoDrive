@@ -6,7 +6,7 @@
 - **Hệ thống gồm 2 ứng dụng Android đồng bộ realtime:**
   - **MotoCare (`com.example.motocare`):** Ứng dụng dành cho khách hàng đặt dịch vụ sửa xe & cứu hộ khẩn cấp.
   - **MotoDrive (`com.example.motordrive`):** Ứng dụng dành cho thợ sửa chữa lưu động, tài xế cứu hộ và cửa hàng sửa xe.
-- **Nền tảng Backend:** Firebase (`motodrive-784f4`) — Firebase Authentication, Cloud Firestore (Realtime Snapshot Listeners + Atomic Transactions) & Firebase Remote Config (Realtime Config Updates).
+- **Nền tảng Backend:** Firebase (`motodrive-784f4`) — Firebase Authentication, Cloud Firestore (Realtime Snapshot Listeners + Atomic Transactions), Firebase Remote Config & Firebase Cloud Messaging (FCM).
 - **Nhóm thực hiện:**
   1. Nguyễn Trọng Danh — `089206020454`
   2. Nguyễn Hoàng Nhật Khương — `075205023708`
@@ -279,8 +279,8 @@ app/src/main/java/
 
 | Bộ kiểm thử | Số test case | Nội dung kiểm chứng | Kết quả |
 |---|---|---|---|
-| `MotoDrive` — `OrderLogicTest.kt` | 12 / 12 | Tính tổng báo giá (`tiền công + phụ tùng + di chuyển + phụ phí`); chặn danh sách rỗng / `qty <= 0` / giá âm / tên trống; chặn bật nhận đơn khi `PENDING`/`REJECTED` hoặc thiếu GPS; kiểm soát máy trạng thái không nhảy cóc; chỉ cho hủy trước `REPAIRING`; tính thu nhập chỉ từ đơn `DONE` không cộng trùng; nhóm biểu đồ 4 tuần; tính phí nền tảng & thu nhập thực nhận; đếm ngược thời hạn nhận đơn; định dạng tiền VNĐ. | **PASS 100%** (`.\gradlew.bat testDebugUnitTest`) |
-| `MotoCare` — `OrderSyncLogicTest.kt` | 4 / 4 | Ưu tiên tính tổng từ `quoteItems` thật của thợ; fallback phí tạm tính khi chưa có báo giá; ánh xạ chuỗi trạng thái Firestore an toàn; lọc an toàn giá trị phí Remote Config (`sanitizeFee`). | **PASS 100%** (`.\gradlew.bat testDebugUnitTest`) |
+| `MotoDrive` — `OrderLogicTest.kt` | 13 / 13 | Tính tổng báo giá (`tiền công + phụ tùng + di chuyển + phụ phí`); chặn danh sách rỗng / `qty <= 0` / giá âm / tên trống; chặn bật nhận đơn khi `PENDING`/`REJECTED` hoặc thiếu GPS; kiểm soát máy trạng thái không nhảy cóc; chỉ cho hủy trước `REPAIRING`; tính thu nhập chỉ từ đơn `DONE` không cộng trùng; nhóm biểu đồ 4 tuần; tính phí nền tảng & thu nhập thực nhận; đếm ngược thời hạn nhận đơn; sinh nội dung thông báo đơn mới/duyệt báo giá; định dạng tiền VNĐ. | **PASS 100%** (`.\gradlew.bat testDebugUnitTest`) |
+| `MotoCare` — `OrderSyncLogicTest.kt` | 5 / 5 | Ưu tiên tính tổng từ `quoteItems` thật của thợ; fallback phí tạm tính khi chưa có báo giá; ánh xạ chuỗi trạng thái Firestore an toàn; lọc an toàn giá trị phí Remote Config (`sanitizeFee`); sinh thông báo tiến độ đơn hàng cho khách. | **PASS 100%** (`.\gradlew.bat testDebugUnitTest`) |
 
 ### 5.2. Kết quả đóng gói ứng dụng (Debug APK)
 - **`MotoDrive`:** `.\gradlew.bat assembleDebug` — **BUILD SUCCESSFUL** → `D:\LTTBDD\MotoDrive\app\build\outputs\apk\debug\app-debug.apk`

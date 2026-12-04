@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.motordrive.data.AuthRepo
+import com.example.motordrive.data.NotificationHelper
 import com.example.motordrive.ui.components.IconBox
 import com.example.motordrive.ui.theme.*
 
@@ -35,7 +36,6 @@ import com.example.motordrive.ui.theme.*
 @Composable
 fun AccountScreen(onLogout: () -> Unit) {
     val profile = AuthRepo.profile
-    var notify by remember { mutableStateOf(true) }
     var showEditProfile by remember { mutableStateOf(false) }
     var showServicesDialog by remember { mutableStateOf(false) }
     var showVerifyDialog by remember { mutableStateOf(false) }
@@ -106,7 +106,11 @@ fun AccountScreen(onLogout: () -> Unit) {
                     Text("Thông báo đơn mới", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     Text("Âm thanh và rung khi có đơn mới", color = TextGray, fontSize = 12.sp)
                 }
-                Switch(notify, { notify = it }, colors = SwitchDefaults.colors(checkedTrackColor = Blue))
+                Switch(
+                    checked = NotificationHelper.enabled,
+                    onCheckedChange = { NotificationHelper.enabled = it },
+                    colors = SwitchDefaults.colors(checkedTrackColor = Blue)
+                )
             }
         }
 

@@ -99,6 +99,7 @@ object AuthRepo {
         }
         val uid = user.uid
         val email = user.email ?: ""
+        NotificationHelper.syncFcmToken()
         db.collection("users").document(uid).get()
             .addOnSuccessListener { doc ->
                 if (doc.exists() && doc.getString("role") == "technician") {

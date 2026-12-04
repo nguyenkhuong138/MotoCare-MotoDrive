@@ -76,6 +76,9 @@ object OrderRepo {
     var connectionOk by mutableStateOf(true)
         private set
 
+    private var initialSnapshotLoaded = false
+    private val lastOrderSnapshots = mutableMapOf<String, Order>()
+
     fun reject(orderId: String) {
         if (orderId !in rejected) rejected.add(orderId)
     }
@@ -90,6 +93,8 @@ object OrderRepo {
     fun stop() {
         listener?.remove()
         listener = null
+        initialSnapshotLoaded = false
+        lastOrderSnapshots.clear()
         pending.clear()
         active.clear()
         finished.clear()
@@ -98,6 +103,8 @@ object OrderRepo {
 
     private fun listen() {
         listener?.remove()
+        initialSnapshotLoaded = false
+        lastOrderSnapshots.clear()
         val myUid = auth.currentUser?.uid
         listener = db.collection("orders").addSnapshotListener { snap, err ->
             if (err != null || snap == null) {
@@ -114,6 +121,25 @@ object OrderRepo {
                 if (myUid != null && !o.techUid.isNullOrBlank()) return o.techUid == myUid
                 return o.techId == currentTechId
             }
+
+            // Chỉ phát thông báo cho các sự kiện mới phát sinh SAU lần tải đầu tiên
+            if (initialSnapshotLoaded) {
+                val canReceiveNew = online &&
+                    OrderLogic.canGoOnline(verificationStatus, hasLocationPermission)
+                all.forEach { curr ->
+                    val prev = lastOrderSnapshots[curr.id]
+                    val relevant = (curr.status == "SEARCHING" && canReceiveNew && curr.id !in rejected) ||
+                        belongsToMe(curr)
+                    if (relevant) {
+                        NotificationHelper.buildOrderEventMessage(prev, curr)?.let { (title, body) ->
+                            NotificationHelper.show(title, body, curr.id.hashCode())
+                        }
+                    }
+                }
+            }
+            lastOrderSnapshots.clear()
+            all.forEach { lastOrderSnapshots[it.id] = it }
+            initialSnapshotLoaded = true
 
             pending.clear()
             pending.addAll(all.filter { it.status == "SEARCHING" })

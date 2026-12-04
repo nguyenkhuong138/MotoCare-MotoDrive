@@ -39,5 +39,10 @@ service cloud.firestore {
       allow read, create: if signedIn();
       allow update: if signedIn();
     }
+
+    // Token thiết bị Firebase Cloud Messaging (FCM) của MotoCare & MotoDrive
+    match /device_tokens/{tokenId} {
+      allow read, write: if signedIn();
+    }
   }
 }

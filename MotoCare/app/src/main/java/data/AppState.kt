@@ -50,6 +50,7 @@ object AppState {
     var ratingOrder by mutableStateOf<Order?>(null)
     val history = mutableStateListOf<Order>()
     val supportReports = mutableStateListOf<SupportReport>()
+    val liveNotifications = mutableStateListOf<AppNotification>()
 
     // ---- Phí (đọc động từ Firebase Remote Config, có mặc định an toàn) ----
     fun pricePerKm(): Int = RemoteConfigRepo.pricePerKm

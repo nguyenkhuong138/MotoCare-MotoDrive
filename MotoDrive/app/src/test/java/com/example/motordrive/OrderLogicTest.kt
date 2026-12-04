@@ -1,5 +1,6 @@
 package com.example.motordrive
 
+import com.example.motordrive.data.NotificationHelper
 import com.example.motordrive.data.Order
 import com.example.motordrive.data.QuoteItem
 import com.example.motordrive.domain.OrderLogic
@@ -126,5 +127,22 @@ class OrderLogicTest {
         val created = 1_000_000L
         assertEquals(45, OrderLogic.remainingAcceptSeconds(created, created + 15_000L, 60))
         assertEquals(0, OrderLogic.remainingAcceptSeconds(created, created + 90_000L, 60))
+    }
+
+    @Test
+    fun notificationBuilder_triggersOnNewOrderAndQuoteApproval() {
+        val newOrder = Order("Xe chết máy", "Honda Vision", "Quận 7", "1,2 km", "34.000₫", "Vừa xong", id = "#MC24118", status = "SEARCHING")
+        val newMsg = NotificationHelper.buildOrderEventMessage(null, newOrder)
+        assertNotNull(newMsg)
+        assertTrue(newMsg!!.first.contains("#MC24118"))
+
+        val quoted = newOrder.copy(status = "QUOTE", quoteStatus = "PENDING", income = "180.000₫")
+        val approved = quoted.copy(status = "REPAIRING", quoteStatus = "APPROVED")
+        val approveMsg = NotificationHelper.buildOrderEventMessage(quoted, approved)
+        assertNotNull(approveMsg)
+        assertTrue(approveMsg!!.first.contains("duyệt báo giá"))
+
+        // Không lặp lại thông báo nếu trạng thái không đổi
+        assertNull(NotificationHelper.buildOrderEventMessage(approved, approved))
     }
 }

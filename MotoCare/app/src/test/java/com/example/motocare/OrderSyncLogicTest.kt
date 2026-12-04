@@ -1,11 +1,15 @@
 package com.example.motocare
 
+import com.example.motocare.data.NotificationHelper
 import com.example.motocare.data.Order
 import com.example.motocare.data.OrderStatus
 import com.example.motocare.data.OrderSyncLogic
 import com.example.motocare.data.QuoteItem
 import com.example.motocare.data.RemoteConfigRepo
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OrderSyncLogicTest {
@@ -62,5 +66,15 @@ class OrderSyncLogicTest {
         assertEquals(0, RemoteConfigRepo.sanitizeFee(0L, 10_000))
         assertEquals(10_000, RemoteConfigRepo.sanitizeFee(-5_000L, 10_000))
         assertEquals(10_000, RemoteConfigRepo.sanitizeFee(99_000_000L, 10_000))
+    }
+
+    @Test
+    fun customerNotification_buildsMessagesOnOrderProgress() {
+        val searching = Order("#MC24501", "Xe chết máy", true, "15:00", "Quận 7", null, OrderStatus.SEARCHING, 24_000, 10_000, 0)
+        val onTheWay = searching.copy(status = OrderStatus.ON_THE_WAY, techId = 1, techName = "Anh Tuấn")
+        val msg = NotificationHelper.buildCustomerOrderMessage(searching, onTheWay)
+        assertNotNull(msg)
+        assertTrue(msg!!.first.contains("Thợ đã nhận đơn"))
+        assertNull(NotificationHelper.buildCustomerOrderMessage(onTheWay, onTheWay))
     }
 }
