@@ -1,9 +1,16 @@
 *.iml
 .gradle/
+**/.gradle/
 **/build/
 local.properties
+**/local.properties
 **/.kotlin/
 .DS_Store
+Thumbs.db
+*.apk
+*.aab
+~$*.docx
+~$*.pptx
 **/.idea/caches/
 **/.idea/libraries/
 **/.idea/modules.xml

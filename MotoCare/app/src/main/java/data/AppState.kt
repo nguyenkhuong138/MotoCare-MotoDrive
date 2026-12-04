@@ -36,6 +36,8 @@ object AppState {
     var address by mutableStateOf("456 Nguyễn Thị Thập, P. Tân Phú, Quận 7")
     var customerLat by mutableStateOf<Double?>(null)
     var customerLng by mutableStateOf<Double?>(null)
+    /** true nếu tọa độ hiện tại được lấy trực tiếp từ nút 'Vị trí của tôi' (GPS) */
+    var isDirectGps by mutableStateOf(false)
     var note by mutableStateOf("")
     var scheduleNow by mutableStateOf(true)
     var preferredTechId by mutableStateOf<Int?>(null)
@@ -57,7 +59,41 @@ object AppState {
     fun rainFeeConfig(): Int = RemoteConfigRepo.rainFee
     fun nightFeeConfig(): Int = RemoteConfigRepo.nightFee
 
-    fun estimatedDistanceKm(): Double = MockData.tech(preferredTechId)?.distanceKm ?: 2.4
+    /** Cập nhật địa chỉ khi khách tự nhập tay hoặc chọn địa chỉ đã lưu (xóa GPS cũ để tính lại) */
+    fun updateTypedAddress(newAddress: String) {
+        if (address != newAddress) {
+            address = newAddress
+            customerLat = null
+            customerLng = null
+            isDirectGps = false
+        }
+    }
+
+    /** Cập nhật vị trí trực tiếp từ GPS điện thoại */
+    fun applyDirectGpsLocation(addr: String, lat: Double, lng: Double) {
+        address = addr
+        customerLat = lat
+        customerLng = lng
+        isDirectGps = true
+    }
+
+    /** Tính khoảng cách động kèm tên thợ đang lấy làm mốc đối chiếu */
+    fun distanceDetail(): OrderSyncLogic.DistanceEstimate = OrderSyncLogic.estimateDistanceDetail(
+        customerLat = customerLat,
+        customerLng = customerLng,
+        address = address,
+        preferredTech = MockData.tech(preferredTechId),
+        allTechs = MockData.technicians
+    )
+
+    fun estimatedDistanceKm(): Double = distanceDetail().km
+
+    fun distanceSourceLabel(): String = when {
+        isDirectGps && customerLat != null && customerLng != null -> "GPS trực tiếp"
+        customerLat != null && customerLng != null -> "Định vị theo địa chỉ"
+        OrderSyncLogic.fallbackCoordsForAddress(address) != null -> "Ước tính theo địa chỉ"
+        else -> "Tạm tính"
+    }
 
     fun travelFee(): Int = (estimatedDistanceKm() * pricePerKm()).toInt()
 
@@ -104,8 +140,8 @@ object AppState {
             description = description.trim(),
             note = note.trim(),
             distanceKm = estimatedDistanceKm(),
-            customerLat = customerLat,
-            customerLng = customerLng,
+            customerLat = customerLat ?: OrderSyncLogic.fallbackCoordsForAddress(address)?.first,
+            customerLng = customerLng ?: OrderSyncLogic.fallbackCoordsForAddress(address)?.second,
             paymentMethod = if (payMethod == 0) "CASH" else "TRANSFER",
             paymentStatus = "UNPAID"
         )
@@ -240,7 +276,7 @@ object AppState {
     fun updateAddress(updated: SavedAddress) {
         val i = savedAddresses.indexOfFirst { it.id == updated.id }
         if (i >= 0) savedAddresses[i] = updated
-        if (updated.id == defaultAddressId) address = updated.address
+        if (updated.id == defaultAddressId) updateTypedAddress(updated.address)
         FirebaseRepo.saveUser()
     }
 
@@ -252,12 +288,12 @@ object AppState {
 
     fun setDefaultAddress(id: String) {
         defaultAddressId = id
-        savedAddresses.firstOrNull { it.id == id }?.let { address = it.address; if (it.note.isNotBlank()) note = it.note }
+        savedAddresses.firstOrNull { it.id == id }?.let { updateTypedAddress(it.address); if (it.note.isNotBlank()) note = it.note }
         FirebaseRepo.saveUser()
     }
 
     fun useAddress(a: SavedAddress) {
-        address = a.address
+        updateTypedAddress(a.address)
         if (a.note.isNotBlank()) note = a.note
     }
 

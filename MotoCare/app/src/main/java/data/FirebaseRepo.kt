@@ -195,7 +195,7 @@ object FirebaseRepo {
                 AppState.savedAddresses.clear()
                 AppState.savedAddresses.addAll(list)
                 AppState.defaultAddressId = doc.getString("defaultAddressId")
-                list.firstOrNull { it.id == AppState.defaultAddressId }?.let { AppState.address = it.address }
+                list.firstOrNull { it.id == AppState.defaultAddressId }?.let { AppState.updateTypedAddress(it.address) }
             } else {
                 saveUser()
             }
@@ -267,7 +267,10 @@ object FirebaseRepo {
         "verificationStatus" to "APPROVED",
         "prices" to t.prices.map { mapOf("name" to it.first, "price" to it.second) },
         "colorIndex" to t.colorIndex
-    )
+    ) + listOfNotNull(
+        t.lat?.let { "lat" to it },
+        t.lng?.let { "lng" to it }
+    ).toMap()
 
     private fun techFromMap(m: Map<String, Any>?): Technician? {
         if (m == null) return null
@@ -293,7 +296,10 @@ object FirebaseRepo {
                     val pm = p as? Map<*, *> ?: return@mapNotNull null
                     (pm["name"]?.toString() ?: "") to (pm["price"]?.toString() ?: "")
                 } ?: emptyList(),
-                colorIndex = (m["colorIndex"] as? Number)?.toInt() ?: 0
+                colorIndex = (m["colorIndex"] as? Number)?.toInt() ?: 0,
+                lat = (m["lat"] as? Number)?.toDouble(),
+                lng = (m["lng"] as? Number)?.toDouble(),
+                uid = m["uid"] as? String ?: ""
             )
         } catch (e: Exception) {
             null

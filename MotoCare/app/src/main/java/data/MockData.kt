@@ -25,7 +25,8 @@ object MockData {
                 "Thay bugi" to "80.000 – 150.000đ",
                 "Cứu hộ xe chết máy" to "từ 100.000đ"
             ),
-            colorIndex = 0
+            colorIndex = 0,
+            lat = 10.7327, lng = 106.7219
         ),
         Technician(
             id = 2, initials = "MH", name = "Minh Hùng Moto", type = "Cửa hàng",
@@ -40,7 +41,8 @@ object MockData {
                 "Bảo dưỡng định kỳ" to "250.000 – 400.000đ",
                 "Thay lốp sau" to "350.000 – 600.000đ"
             ),
-            colorIndex = 1
+            colorIndex = 1,
+            lat = 10.7214, lng = 106.7058
         ),
         Technician(
             id = 3, initials = "QB", name = "Quốc Bảo", type = "Thợ lưu động",
@@ -55,7 +57,8 @@ object MockData {
                 "Kích bình ắc quy" to "60.000đ",
                 "Thay bugi" to "80.000đ"
             ),
-            colorIndex = 2
+            colorIndex = 2,
+            lat = 10.7578, lng = 106.7013
         ),
         Technician(
             id = 4, initials = "LP", name = "Tiệm Lộc Phát", type = "Cửa hàng",
@@ -66,7 +69,8 @@ object MockData {
             completed = 180, vehicle = "Cửa hàng · 88 Huỳnh Tấn Phát", phone = "0912000004",
             isActive = false,
             prices = listOf("Kéo xe dưới 5 km" to "150.000đ", "Sửa điện" to "từ 80.000đ"),
-            colorIndex = 0
+            colorIndex = 0,
+            lat = 10.6953, lng = 106.7049
         )
     )
 

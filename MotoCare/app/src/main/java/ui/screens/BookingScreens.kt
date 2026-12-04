@@ -29,6 +29,7 @@ import com.example.motocare.navigation.LocalNav
 import com.example.motocare.navigation.Screen
 import com.example.motocare.ui.components.*
 import com.example.motocare.ui.theme.*
+import kotlinx.coroutines.delay
 
 // ============================================================
 // 1. CHỌN SỰ CỐ CỨU HỘ  /  CHỌN DỊCH VỤ SỬA XE
@@ -149,23 +150,35 @@ fun BookingFormScreen() {
     var photos by remember { mutableIntStateOf(1) }
     var locating by remember { mutableStateOf(false) }
 
-    // Lấy GPS -> đổi ra địa chỉ thật -> điền vào ô Địa chỉ
+    // Lấy GPS -> đổi ra địa chỉ thật -> điền vào ô Địa chỉ và cập nhật khoảng cách tức thì
     fun fetchMyLocation() {
         locating = true
         LocationHelper.getCurrentAddress(
             ctx,
             onSuccess = { addr, lat, lng ->
-                s.address = addr
-                s.customerLat = lat
-                s.customerLng = lng
+                s.applyDirectGpsLocation(addr, lat, lng)
                 locating = false
-                toast(ctx, "Đã lấy vị trí hiện tại")
+                toast(ctx, "Đã lấy vị trí hiện tại (${s.estimatedDistanceKm()} km)")
             },
             onError = { msg ->
                 locating = false
                 toast(ctx, msg)
             }
         )
+    }
+
+    // Khi khách nhập tay hoặc chọn địa chỉ đã lưu: tự động định vị Geocoder (debounce 600ms) để tính khoảng cách chính xác
+    LaunchedEffect(s.address, s.isDirectGps) {
+        if (!s.isDirectGps && s.address.trim().length >= 5) {
+            val targetAddr = s.address
+            delay(600)
+            LocationHelper.geocodeAddress(ctx, targetAddr) { lat, lng ->
+                if (s.address == targetAddr && !s.isDirectGps && lat != null && lng != null) {
+                    s.customerLat = lat
+                    s.customerLng = lng
+                }
+            }
+        }
     }
 
     // Hộp thoại xin quyền vị trí của Android
@@ -273,8 +286,42 @@ fun BookingFormScreen() {
                         }
                     }
                 }
-                Column(Modifier.padding(12.dp)) {
-                    LabeledField("Địa chỉ *", s.address, { s.address = it }, "Nhập địa chỉ hoặc chọn trên bản đồ")
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LabeledField("Địa chỉ *", s.address, { s.updateTypedAddress(it) }, "Nhập địa chỉ hoặc chọn trên bản đồ")
+                    val distInfo = s.distanceDetail()
+                    Column(
+                        Modifier.fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(BlueSoft)
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                "Khoảng cách (${s.distanceSourceLabel()}): ${distInfo.km} km",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Blue
+                            )
+                            Text(
+                                s.travelFee().vnd(),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Blue
+                            )
+                        }
+                        if (!distInfo.techName.isNullOrBlank()) {
+                            Text(
+                                "Tính từ vị trí thợ: ${distInfo.techName}",
+                                fontSize = 11.sp,
+                                color = Ink2
+                            )
+                        }
+                    }
                 }
             }
             LabeledField("Ghi chú cho thợ", s.note, { s.note = it }, "VD: Xe đậu trước nhà thuốc đầu hẻm")
@@ -316,8 +363,19 @@ fun ConfirmScreen() {
     val nav = LocalNav.current
     val ctx = LocalContext.current
     val s = AppState
-    // Tự động lấy bảng giá mới nhất từ Firebase Remote Config khi mở màn Xác nhận
+    // Tự động lấy bảng giá mới nhất từ Firebase Remote Config & định vị tọa độ địa chỉ (nếu chưa có)
     LaunchedEffect(Unit) { RemoteConfigRepo.refresh() }
+    LaunchedEffect(s.address, s.isDirectGps) {
+        if (!s.isDirectGps && s.customerLat == null && s.address.trim().length >= 5) {
+            val targetAddr = s.address
+            LocationHelper.geocodeAddress(ctx, targetAddr) { lat, lng ->
+                if (s.address == targetAddr && !s.isDirectGps && lat != null && lng != null) {
+                    s.customerLat = lat
+                    s.customerLng = lng
+                }
+            }
+        }
+    }
     val travel = s.travelFee()
     val rain = s.rainFee()
     val night = s.nightFee()

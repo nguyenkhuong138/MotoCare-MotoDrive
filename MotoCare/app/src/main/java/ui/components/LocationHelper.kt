@@ -99,6 +99,78 @@ object LocationHelper {
         }
     }
 
+    /**
+     * Đổi địa chỉ chữ khách nhập -> tọa độ (lat, lng) thật bằng Android Geocoder miễn phí.
+     * Thử truy vấn theo Việt Nam trước (để hỗ trợ đúng mọi tỉnh/TP như Đồng Nai, Bình Dương, Long An...),
+     * nếu không có kết quả (VD chỉ gõ tên đường ngắn) mới thử thêm TP. Hồ Chí Minh.
+     */
+    fun geocodeAddress(
+        ctx: Context,
+        rawAddress: String,
+        onResult: (lat: Double?, lng: Double?) -> Unit
+    ) {
+        val clean = rawAddress.trim()
+        if (clean.length < 4 || !Geocoder.isPresent()) {
+            onResult(null, null)
+            return
+        }
+        val primaryQuery = if (clean.contains("việt nam", ignoreCase = true) ||
+            clean.contains("vietnam", ignoreCase = true)
+        ) clean else "$clean, Việt Nam"
+
+        val fallbackQuery = if (clean.contains("hồ chí minh", ignoreCase = true) ||
+            clean.contains("ho chi minh", ignoreCase = true) ||
+            clean.contains("hcm", ignoreCase = true)
+        ) null else "$clean, TP. Hồ Chí Minh, Việt Nam"
+
+        val geocoder = Geocoder(ctx, Locale.forLanguageTag("vi-VN"))
+        val main = Handler(Looper.getMainLooper())
+
+        fun validAddress(a: Address?): Pair<Double, Double>? {
+            if (a == null) return null
+            if (a.latitude == 0.0 && a.longitude == 0.0) return null
+            return a.latitude to a.longitude
+        }
+
+        fun runQuery(query: String, onDone: (Pair<Double, Double>?) -> Unit) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                try {
+                    geocoder.getFromLocationName(query, 1, object : Geocoder.GeocodeListener {
+                        override fun onGeocode(addresses: MutableList<Address>) {
+                            main.post { onDone(validAddress(addresses.firstOrNull())) }
+                        }
+
+                        override fun onError(errorMessage: String?) {
+                            main.post { onDone(null) }
+                        }
+                    })
+                } catch (_: Exception) {
+                    main.post { onDone(null) }
+                }
+            } else {
+                Thread {
+                    val res = try {
+                        @Suppress("DEPRECATION")
+                        validAddress(geocoder.getFromLocationName(query, 1)?.firstOrNull())
+                    } catch (_: Exception) {
+                        null
+                    }
+                    main.post { onDone(res) }
+                }.start()
+            }
+        }
+
+        runQuery(primaryQuery) { first ->
+            if (first != null || fallbackQuery == null) {
+                onResult(first?.first, first?.second)
+            } else {
+                runQuery(fallbackQuery) { second ->
+                    onResult(second?.first, second?.second)
+                }
+            }
+        }
+    }
+
     private fun format(a: Address?): String? {
         if (a == null) return null
         // Dòng địa chỉ đầy đủ, bỏ chữ ", Việt Nam" ở cuối cho gọn
