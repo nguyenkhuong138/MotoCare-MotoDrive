@@ -28,11 +28,11 @@
 
 ## Thông tin nhóm thực hiện — Nhóm 18
 
-| STT | Họ và tên | MSSV | GitHub | Nhiệm vụ chính |
-| :---: | :--- | :---: | :--- | :--- |
-| 1 | **Nguyễn Trọng Danh** | `089206020454` | [@danhnt0454-tech](https://github.com/danhnt0454-tech) | Thiết kế UI/UX Jetpack Compose (Material 3), chuẩn hóa màn hình & điều hướng NavHost/BottomBar, phối hợp đồng bộ Firestore |
-| 2 | **Nguyễn Hoàng Nhật Khương** | `075205023708` | [@nguyenkhuong138](https://github.com/nguyenkhuong138) | Phân tích yêu cầu, kiến trúc Firebase & Security Rules, cài đặt đồng bộ 2 chiều (Auth, GPS, Báo giá, Thu nhập, Remote Config, FCM), Unit Test & biên tập báo cáo |
-| 3 | **Dương Đức Mạnh** | `080206008045` | [@duongducmanh2012006-crypto](https://github.com/duongducmanh2012006-crypto) | Kiểm thử tích hợp End-to-End trên 2 thiết bị thật, kịch bản demo & luồng lỗi, thiết kế 10 slide thuyết trình bảo vệ |
+| STT | Họ và tên | MSSV | GitHub |
+| :---: | :--- | :---: | :--- |
+| 1 | **Nguyễn Trọng Danh** | `089206020454` | [@danhnt0454-tech](https://github.com/danhnt0454-tech) |
+| 2 | **Nguyễn Hoàng Nhật Khương** | `075205023708` | [@nguyenkhuong138](https://github.com/nguyenkhuong138) |
+| 3 | **Dương Đức Mạnh** | `080206008045` | [@duongducmanh2012006-crypto](https://github.com/duongducmanh2012006-crypto) |
 
 ---
 
